@@ -1,0 +1,290 @@
+[
+    {
+        "id":  "unsu",
+        "title":  "운수 좋은 날",
+        "author":  "현진건",
+        "year":  1924,
+        "genre":  "소설",
+        "chars":  7642,
+        "source":  "https://ko.wikisource.org/wiki/%EC%9A%B4%EC%88%98_%EC%A2%8B%EC%9D%80_%EB%82%A0"
+    },
+    {
+        "id":  "binche",
+        "title":  "빈처",
+        "author":  "현진건",
+        "year":  1921,
+        "genre":  "소설",
+        "chars":  10318,
+        "source":  "https://ko.wikisource.org/wiki/%EB%B9%88%EC%B2%98"
+    },
+    {
+        "id":  "bsagam",
+        "title":  "B사감과 러브레터",
+        "author":  "현진건",
+        "year":  1925,
+        "genre":  "소설",
+        "chars":  3967,
+        "source":  "https://ko.wikisource.org/wiki/B%EC%82%AC%EA%B0%90%EA%B3%BC_%EB%9F%AC%EB%B8%8C%EB%A0%88%ED%84%B0"
+    },
+    {
+        "id":  "sulgwon",
+        "title":  "술 권하는 사회",
+        "author":  "현진건",
+        "year":  1921,
+        "genre":  "소설",
+        "chars":  7858,
+        "source":  "https://ko.wikisource.org/wiki/%EC%88%A0_%EA%B6%8C%ED%95%98%EB%8A%94_%EC%82%AC%ED%9A%8C"
+    },
+    {
+        "id":  "gohyang",
+        "title":  "고향",
+        "author":  "현진건",
+        "year":  1926,
+        "genre":  "소설",
+        "chars":  3946,
+        "source":  "https://ko.wikisource.org/wiki/%EA%B3%A0%ED%96%A5_(%ED%98%84%EC%A7%84%EA%B1%B4)"
+    },
+    {
+        "id":  "halmeoni",
+        "title":  "할머니의 죽음",
+        "author":  "현진건",
+        "year":  1923,
+        "genre":  "소설",
+        "chars":  7255,
+        "source":  "https://ko.wikisource.org/wiki/%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EC%A3%BD%EC%9D%8C"
+    },
+    {
+        "id":  "bombom",
+        "title":  "봄봄",
+        "author":  "김유정",
+        "year":  1935,
+        "genre":  "소설",
+        "chars":  8297,
+        "source":  "https://ko.wikisource.org/wiki/%EB%B4%84%EB%B4%84"
+    },
+    {
+        "id":  "dongbaek",
+        "title":  "동백꽃",
+        "author":  "김유정",
+        "year":  1936,
+        "genre":  "소설",
+        "chars":  5102,
+        "source":  "https://ko.wikisource.org/wiki/%EB%8F%99%EB%B0%B1%EA%BD%83"
+    },
+    {
+        "id":  "geumttan",
+        "title":  "금 따는 콩밭",
+        "author":  "김유정",
+        "year":  1935,
+        "genre":  "소설",
+        "chars":  7799,
+        "source":  "https://ko.wikisource.org/wiki/%EA%B8%88_%EB%94%B0%EB%8A%94_%EC%BD%A9%EB%B0%AD"
+    },
+    {
+        "id":  "manmubang",
+        "title":  "만무방",
+        "author":  "김유정",
+        "year":  1935,
+        "genre":  "소설",
+        "chars":  16872,
+        "source":  "https://ko.wikisource.org/wiki/%EB%A7%8C%EB%AC%B4%EB%B0%A9"
+    },
+    {
+        "id":  "sonakbi",
+        "title":  "소낙비",
+        "author":  "김유정",
+        "year":  1935,
+        "genre":  "소설",
+        "chars":  8565,
+        "source":  "https://ko.wikisource.org/wiki/%EC%86%8C%EB%82%99%EB%B9%84"
+    },
+    {
+        "id":  "ttaraji",
+        "title":  "따라지",
+        "author":  "김유정",
+        "year":  1937,
+        "genre":  "소설",
+        "chars":  13850,
+        "source":  "https://ko.wikisource.org/wiki/%EB%94%B0%EB%9D%BC%EC%A7%80"
+    },
+    {
+        "id":  "sangol",
+        "title":  "산골 나그네",
+        "author":  "김유정",
+        "year":  1933,
+        "genre":  "소설",
+        "chars":  7418,
+        "source":  "https://ko.wikisource.org/wiki/%EC%82%B0%EA%B3%A8_%EB%82%98%EA%B7%B8%EB%84%A4"
+    },
+    {
+        "id":  "memil",
+        "title":  "메밀꽃 필 무렵",
+        "author":  "이효석",
+        "year":  1936,
+        "genre":  "소설",
+        "chars":  6210,
+        "source":  "https://ko.wikisource.org/wiki/%EB%A9%94%EB%B0%80%EA%BD%83_%ED%95%84_%EB%AC%B4%EB%A0%B5"
+    },
+    {
+        "id":  "san",
+        "title":  "산",
+        "author":  "이효석",
+        "year":  1936,
+        "genre":  "소설",
+        "chars":  4308,
+        "source":  "https://ko.wikisource.org/wiki/%EC%82%B0_(%EC%9D%B4%ED%9A%A8%EC%84%9D)"
+    },
+    {
+        "id":  "dosi",
+        "title":  "도시와 유령",
+        "author":  "이효석",
+        "year":  1928,
+        "genre":  "소설",
+        "chars":  9030,
+        "source":  "https://ko.wikisource.org/wiki/%EB%8F%84%EC%8B%9C%EC%99%80_%EC%9C%A0%EB%A0%B9"
+    },
+    {
+        "id":  "nagyeop",
+        "title":  "낙엽을 태우면서",
+        "author":  "이효석",
+        "year":  1938,
+        "genre":  "수필",
+        "chars":  1885,
+        "source":  "https://ko.wikisource.org/wiki/%EB%82%99%EC%97%BD%EC%9D%84_%ED%83%9C%EC%9A%B0%EB%A9%B4%EC%84%9C"
+    },
+    {
+        "id":  "ppong",
+        "title":  "뽕",
+        "author":  "나도향",
+        "year":  1925,
+        "genre":  "소설",
+        "chars":  11055,
+        "source":  "https://ko.wikisource.org/wiki/%EB%BD%95"
+    },
+    {
+        "id":  "nalgae",
+        "title":  "날개",
+        "author":  "이상",
+        "year":  1936,
+        "genre":  "소설",
+        "chars":  16481,
+        "source":  "https://ko.wikisource.org/wiki/%EB%82%A0%EA%B0%9C"
+    },
+    {
+        "id":  "gwontae",
+        "title":  "권태",
+        "author":  "이상",
+        "year":  1937,
+        "genre":  "수필",
+        "chars":  7932,
+        "source":  "https://ko.wikisource.org/wiki/%EA%B6%8C%ED%83%9C"
+    },
+    {
+        "id":  "sanchon",
+        "title":  "산촌여정",
+        "author":  "이상",
+        "year":  1935,
+        "genre":  "수필",
+        "chars":  6233,
+        "source":  "https://ko.wikisource.org/wiki/%EC%82%B0%EC%B4%8C%EC%97%AC%EC%A0%95"
+    },
+    {
+        "id":  "readymade",
+        "title":  "레디메이드 인생",
+        "author":  "채만식",
+        "year":  1934,
+        "genre":  "소설",
+        "chars":  17842,
+        "source":  "https://ko.wikisource.org/wiki/%EB%A0%88%EB%94%94%EB%A9%94%EC%9D%B4%EB%93%9C_%EC%9D%B8%EC%83%9D"
+    },
+    {
+        "id":  "chisuk",
+        "title":  "치숙",
+        "author":  "채만식",
+        "year":  1938,
+        "genre":  "소설",
+        "chars":  10427,
+        "source":  "https://ko.wikisource.org/wiki/%EC%B9%98%EC%88%99"
+    },
+    {
+        "id":  "talchul",
+        "title":  "탈출기",
+        "author":  "최서해",
+        "year":  1925,
+        "genre":  "소설",
+        "chars":  6588,
+        "source":  "https://ko.wikisource.org/wiki/%ED%83%88%EC%B6%9C%EA%B8%B0"
+    },
+    {
+        "id":  "hongyeom",
+        "title":  "홍염",
+        "author":  "최서해",
+        "year":  1927,
+        "genre":  "소설",
+        "chars":  11799,
+        "source":  "https://ko.wikisource.org/wiki/%ED%99%8D%EC%97%BC"
+    },
+    {
+        "id":  "adada",
+        "title":  "백치 아다다",
+        "author":  "계용묵",
+        "year":  1935,
+        "genre":  "소설",
+        "chars":  10106,
+        "source":  "https://ko.wikisource.org/wiki/%EB%B0%B1%EC%B9%98_%EC%95%84%EB%8B%A4%EB%8B%A4"
+    },
+    {
+        "id":  "gamja",
+        "title":  "감자",
+        "author":  "김동인",
+        "year":  1925,
+        "genre":  "소설",
+        "chars":  4640,
+        "source":  "https://ko.wikisource.org/wiki/%EA%B0%90%EC%9E%90"
+    },
+    {
+        "id":  "gwangyeom",
+        "title":  "광염 소나타",
+        "author":  "김동인",
+        "year":  1930,
+        "genre":  "소설",
+        "chars":  14058,
+        "source":  "https://ko.wikisource.org/wiki/%EA%B4%91%EC%97%BC_%EC%86%8C%EB%82%98%ED%83%80"
+    },
+    {
+        "id":  "bulgeunsan",
+        "title":  "붉은 산",
+        "author":  "김동인",
+        "year":  1932,
+        "genre":  "소설",
+        "chars":  3867,
+        "source":  "https://ko.wikisource.org/wiki/%EB%B6%89%EC%9D%80_%EC%82%B0"
+    },
+    {
+        "id":  "balgarak",
+        "title":  "발가락이 닮았다",
+        "author":  "김동인",
+        "year":  1932,
+        "genre":  "소설",
+        "chars":  7746,
+        "source":  "https://ko.wikisource.org/wiki/%EB%B0%9C%EA%B0%80%EB%9D%BD%EC%9D%B4_%EB%8B%AE%EC%95%98%EB%8B%A4"
+    },
+    {
+        "id":  "yakhanja",
+        "title":  "약한 자의 슬픔",
+        "author":  "김동인",
+        "year":  1919,
+        "genre":  "소설",
+        "chars":  35774,
+        "source":  "https://ko.wikisource.org/wiki/%EC%95%BD%ED%95%9C_%EC%9E%90%EC%9D%98_%EC%8A%AC%ED%94%94"
+    },
+    {
+        "id":  "jeolmeun",
+        "title":  "젊은 그들",
+        "author":  "김동인",
+        "year":  1930,
+        "genre":  "장편소설",
+        "chars":  205607,
+        "source":  "https://ko.wikisource.org/wiki/%EC%A0%8A%EC%9D%80_%EA%B7%B8%EB%93%A4"
+    }
+]

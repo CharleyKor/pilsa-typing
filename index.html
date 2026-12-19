@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>필사 — 긴 글 타자 연습</title>
+<meta name="description" content="저작권이 끝난 한국 근대 소설과 수필, 내 PDF로 긴 글 타자 연습을 하는 필사 사이트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b1a18'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='%23d8b07a' font-family='sans-serif' font-weight='700'>필</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="night" data-font="m">
+<header>
+  <a class="logo" href="#/">필사<span>.</span><small>긴 글을 손끝으로 옮겨 쓰기</small></a>
+  <nav>
+    <a href="#/" data-view="type">필사</a>
+    <a href="#/library" data-view="library">서재</a>
+    <a href="#/records" data-view="records">기록</a>
+    <button id="openSettings" title="설정" aria-label="설정">⚙</button>
+  </nav>
+</header>
+
+<!-- 필사 화면 -->
+<section class="view" id="view-type">
+  <main class="type">
+    <div class="titlebar">
+      <div class="tt"><h1 id="title"></h1><span class="by" id="by"></span></div>
+      <div class="tr"><span id="pos"></span><a href="#/library" class="link">작품 바꾸기</a></div>
+    </div>
+    <div class="stage" id="stage">
+      <div id="paras"></div>
+      <textarea id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="타자 입력"></textarea>
+      <div class="hint" id="hint">여기를 클릭하고 타자를 시작하세요 · Enter로 다음 문단</div>
+    </div>
+    <footer class="stats">
+      <div class="stat"><b id="cpm">0</b><span>타/분</span></div>
+      <div class="stat"><b id="acc">-</b><span>정확도</span></div>
+      <div class="stat"><b id="time">0:00</b><span>이번 필사</span></div>
+      <div class="stat prog"><span id="progtxt">진행률 0%</span><div class="bar"><i id="progbar"></i></div></div>
+      <button class="ghost" id="restart">처음부터</button>
+    </footer>
+  </main>
+</section>
+
+<!-- 서재 -->
+<section class="view" id="view-library" hidden>
+  <div class="page">
+    <div class="pagehead">
+      <h2>서재</h2>
+      <div class="tools">
+        <input id="q" type="search" placeholder="제목·작가 찾기">
+        <button class="primary" id="openAdd">+ 내 글 넣기</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note">서재 작품은 모두 저작권이 끝난 퍼블릭 도메인이며, <a href="https://ko.wikisource.org" target="_blank" rel="noopener">위키문헌</a> 텍스트를 타자 치기 쉽게 정리했어요. 내 글은 이 브라우저에만 저장되고 어디에도 올라가지 않아요.</p>
+  </div>
+</section>
+
+<!-- 기록 -->
+<section class="view" id="view-records" hidden>
+  <div class="page">
+    <div class="pagehead"><h2>기록</h2><div class="tools"><button class="ghost" id="clearRecords">기록 지우기</button></div></div>
+    <div class="tiles" id="tiles"></div>
+    <h3>최근 14일</h3>
+    <div class="chart" id="chart"></div>
+    <h3>최근 필사</h3>
+    <div id="recent"></div>
+  </div>
+</section>
+
+<!-- 내 글 넣기 -->
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="box wide">
+    <div class="mhead"><b id="addTitle">내 글 넣기</b><button class="x" data-close>✕</button></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain" hidden>
+      <div class="big">PDF나 TXT 파일을 여기에 끌어다 놓으세요</div>
+      <div class="small">또는 클릭해서 파일 선택 · 아래 칸에 글을 직접 붙여 넣어도 돼요</div>
+    </label>
+    <div class="status" id="status"></div>
+    <div class="joinrow" id="joinRow" hidden>
+      <span class="small">줄이 바뀐 자리</span>
+      <div class="seg" id="joinMode">
+        <button data-v="auto" class="on">자동</button>
+        <button data-v="space">항상 띄우기</button>
+        <button data-v="join">한글은 붙이기</button>
+      </div>
+      <span class="small" id="joinHint">낱말 중간에 빈칸이 생기면 "한글은 붙이기"를 눌러 보세요</span>
+    </div>
+    <input id="mTitle" placeholder="제목" maxlength="60">
+    <textarea id="mText" placeholder="뽑아낸 글이 여기에 나와요. 필사하기 전에 고칠 부분을 직접 고칠 수 있어요. (빈 줄 = 문단 구분)"></textarea>
+    <div class="mfoot">
+      <span class="small" id="mCount"></span>
+      <span class="small privacy">🔒 파일은 서버로 보내지 않고 이 브라우저 안에서만 처리해요</span>
+      <button class="primary" id="saveAdd" disabled>필사 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="box">
+    <div class="mhead"><b id="setTitle">설정</b><button class="x" data-close>✕</button></div>
+    <div class="setrow"><span>화면</span><div class="seg" data-set="theme"><button data-v="night">밤</button><button data-v="paper">종이</button></div></div>
+    <div class="setrow"><span>글자 크기</span><div class="seg" data-set="font"><button data-v="s">작게</button><button data-v="m">보통</button><button data-v="l">크게</button><button data-v="xl">아주 크게</button></div></div>
+    <div class="setrow"><span>다음 문단 미리 보기</span><div class="seg" data-set="ahead"><button data-v="0">없음</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+  </div>
+</div>
+
+<!-- 완료 -->
+<div class="modal" id="doneModal" role="dialog" aria-modal="true">
+  <div class="box center">
+    <div class="done-mark">✓</div>
+    <h3 id="doneTitle"></h3>
+    <div class="tiles small-tiles" id="doneStats"></div>
+    <div class="mfoot center"><button class="ghost" data-close>닫기</button><a class="primary" href="#/library" data-close>다른 작품 고르기</a></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
