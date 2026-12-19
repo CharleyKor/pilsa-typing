@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타자 소리 미리듣기 — 필사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 36px 24px 60px; display: flex; flex-direction: column; gap: 22px; }
+  .wrap h2 { margin: 0; font-size: 24px; }
+  .lead { color: var(--mute); font-size: 14px; margin: -10px 0 0; line-height: 1.7; }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .panel h4 { margin: 0; font-size: 13px; color: var(--mute); font-weight: 600; }
+  .kinds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .kind { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 10px; text-align: center; cursor: pointer; color: var(--ink); }
+  .kind b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .kind span { font-size: 11px; color: var(--mute); }
+  .kind.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .kind.on b { color: var(--accent); }
+  .vol { display: flex; align-items: center; gap: 14px; }
+  .vol input { flex: 1; accent-color: var(--accent); }
+  .vol output { width: 44px; text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+  .vol .ico { font-size: 18px; width: 24px; cursor: pointer; user-select: none; }
+  .demo-target { font-size: 22px; line-height: 1.9; word-break: keep-all; }
+  .demo-target .ok { color: var(--ok); } .demo-target .rest { color: var(--mute); }
+  .demo-target .err { color: var(--err); background: var(--errbg); border-radius: 3px; }
+  .demo-target .comp { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  #demo { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit; font-size: 18px; padding: 12px 14px; outline: none; }
+  #demo:focus { border-color: var(--accent); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+  .switch { position: relative; width: 44px; height: 24px; background: var(--faint); border-radius: 12px; cursor: pointer; border: 0; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); transition: transform .2s; }
+  .switch.on { background: var(--accent); } .switch.on::after { transform: translateX(20px); background: var(--bg); }
+  .mock { border-top: 1px dashed var(--line); padding-top: 16px; }
+  @media (max-width: 640px) { .kinds { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body data-theme="night">
+<header><a class="logo" href="../">필사<span>.</span><small>타자 소리 미리듣기</small></a></header>
+<div class="wrap">
+  <h2>타자 소리 미리듣기</h2>
+  <p class="lead">소리 종류를 눌러 들어 보고, 아래 칸에 직접 쳐 보세요. 마음에 드는 소리와 크기를 알려 주시면 그대로 설정에 넣을게요.<br>소리는 파일 없이 브라우저에서 바로 만들어요.</p>
+
+  <div class="panel">
+    <h4>소리 종류 (누르면 미리 들려줘요) · <span style="color:var(--accent)">기본·타자기</span>가 새로 맞춘 소리예요</h4>
+    <div class="kinds" id="kinds"></div>
+  </div>
+
+  <div class="panel">
+    <h4>소리 크기</h4>
+    <div class="vol">
+      <span class="ico" id="mute" title="음소거">🔈</span>
+      <input type="range" id="vol" min="0" max="100" value="50">
+      <output id="volOut">50%</output>
+    </div>
+    <div class="row"><span>틀린 글자 알림음 <span class="small">(낮은 "둥")</span></span><button class="switch on" id="errSw" aria-label="틀린 글자 알림음"></button></div>
+    <div class="row"><span>문단 끝 알림음 <span class="small">(타자기는 "땡")</span></span><button class="ghost" id="paraBtn">들어보기</button></div>
+  </div>
+
+  <div class="panel">
+    <h4>직접 쳐 보기</h4>
+    <div class="demo-target" id="target"></div>
+    <input id="demo" placeholder="여기에 위 문장을 쳐 보세요" autocomplete="off" spellcheck="false">
+    <div class="small">틀리게 쳐 보면 알림음도 들을 수 있어요. 문장을 다 치면 문단 끝 소리가 나요.</div>
+  </div>
+
+  <div class="panel">
+    <h4>실제 설정 창에는 이렇게 들어가요</h4>
+    <div class="box mock" style="width:100%;border:0;padding:0;background:none">
+      <div class="setrow"><span>타자 소리</span><div class="seg" id="mockSeg"></div></div>
+      <div class="setrow"><span>소리 크기</span><div class="vol" style="width:260px"><input type="range" id="mockVol" min="0" max="100" value="50"><output id="mockOut">50%</output></div></div>
+      <div class="setrow"><span>틀린 글자 알림음</span><button class="switch on" id="mockErr"></button></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { sound, SOUND_KINDS } from '../js/sound.js';
+const $ = id => document.getElementById(id);
+const DESC = { off: '소리 없음', basic: '가볍고 조용하게', typewriter: '탁 덜컥, 줄 끝에 땡', mech: '찰칵찰칵 경쾌하게', thock: '낮고 둥근 도각', pop: '조용한 톡톡' };
+let kind = 'basic', vol = 50, errOn = true;
+
+function sync() {
+  sound.setKind(kind); sound.setVolume(vol / 100); sound.setError(errOn);
+  $('kinds').innerHTML = SOUND_KINDS.map(k => `<button class="kind ${k.id === kind ? 'on' : ''}" data-k="${k.id}"><b>${k.name}</b><span>${DESC[k.id]}</span></button>`).join('');
+  $('mockSeg').innerHTML = SOUND_KINDS.map(k => `<button data-k="${k.id}" class="${k.id === kind ? 'on' : ''}">${k.name}</button>`).join('');
+  $('vol').value = $('mockVol').value = vol;
+  $('volOut').textContent = $('mockOut').textContent = vol + '%';
+  $('mute').textContent = vol === 0 ? '🔇' : vol < 40 ? '🔈' : vol < 75 ? '🔉' : '🔊';
+  $('errSw').classList.toggle('on', errOn); $('mockErr').classList.toggle('on', errOn);
+}
+// 미리 듣기: 짧은 문장을 치는 것처럼 들려줌
+function demoPlay() {
+  const seq = ['a','a','a',' ','a','a',' ','a','a','a','a','Enter'];
+  seq.forEach((k, i) => setTimeout(() => { sound.key(k); if (k === 'Enter') setTimeout(() => sound.para(), 250); }, i * 110 + Math.random() * 30));
+}
+const pick = k => { kind = k; sync(); demoPlay(); };
+$('kinds').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) pick(b.dataset.k); });
+$('mockSeg').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) pick(b.dataset.k); });
+const setVol = v => { vol = +v; sync(); };
+$('vol').addEventListener('input', e => setVol(e.target.value));
+$('mockVol').addEventListener('input', e => setVol(e.target.value));
+$('vol').addEventListener('change', () => sound.key('a'));
+$('mockVol').addEventListener('change', () => sound.key('a'));
+let lastVol = 50;
+$('mute').addEventListener('click', () => { if (vol) { lastVol = vol; setVol(0); } else setVol(lastVol); });
+const toggleErr = () => { errOn = !errOn; sync(); if (errOn) sound.error(); };
+$('errSw').addEventListener('click', toggleErr); $('mockErr').addEventListener('click', toggleErr);
+$('paraBtn').addEventListener('click', () => sound.para());
+
+// 직접 쳐 보기
+const TARGET = '메밀꽃 필 무렵, 달이 어지간히 기울어졌다.';
+const demo = $('demo');
+let composing = false, errs = new Set();
+function draw() {
+  const v = demo.value; let h = '';
+  for (let i = 0; i < TARGET.length; i++) {
+    let c = 'rest';
+    if (i < v.length) c = composing && i === v.length - 1 ? 'comp' : v[i] === TARGET[i] ? 'ok' : 'err';
+    h += `<span class="${c}">${c === 'comp' ? v[i] : TARGET[i]}</span>`;
+  }
+  $('target').innerHTML = h;
+}
+demo.addEventListener('keydown', e => { if (!e.repeat && (e.key.length === 1 || ['Process','Enter','Backspace',' '].includes(e.key))) sound.key(e.key === 'Process' ? 'a' : e.key); });
+demo.addEventListener('compositionstart', () => composing = true);
+demo.addEventListener('compositionend', () => { composing = false; check(); draw(); });
+demo.addEventListener('input', () => { if (!composing) check(); draw(); });
+function check() {
+  const v = demo.value;
+  // 새로 확정된 글자가 틀렸으면 알림음 (같은 자리는 한 번만)
+  for (let i = 0; i < v.length; i++) if (v[i] !== TARGET[i] && !errs.has(i)) { errs.add(i); sound.error(); }
+  for (const i of [...errs]) if (i >= v.length) errs.delete(i);
+  if (v === TARGET) { sound.para(); setTimeout(() => { demo.value = ''; errs.clear(); draw(); }, 900); }
+}
+sync(); draw();
+</script>
+</body>
+</html>

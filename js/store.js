@@ -61,7 +61,7 @@ export function today(t = new Date()) {
 }
 
 export const settings = {
-  defaults: { theme: 'night', font: 'm', ahead: 2 },
+  defaults: { theme: 'night', font: 'm', ahead: 2, sound: 'basic', volume: 50, errSound: true },
   get() { return { ...this.defaults, ...get('settings', {}) }; },
   set(v) { set('settings', { ...this.get(), ...v }); },
 };

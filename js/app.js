@@ -1,6 +1,7 @@
 import { toParas, toParaLines, strokes, countChars, escHTML } from './text.js';
 import { mine, progress, records, settings, lastWork, today } from './store.js';
 import { extract, joinLines } from './pdf.js';
+import { sound, SOUND_KINDS } from './sound.js';
 
 const $ = id => document.getElementById(id);
 const CHARS_PER_MIN = 120;   // 예상 시간 계산용 (한글 약 300타/분)
@@ -34,6 +35,7 @@ const freshS = () => ({ strokes: 0, typed: 0, errors: 0, ms: 0 });
 const T = {
   w: null, paras: [], idx: 0, S: freshS(), done: 0,
   sess: freshS(), paraMs: 0, lastKey: 0, composing: false, errs: new Set(), live: 0,
+  wrongNow: new Set(),   // 지금 틀려 있는 자리 (알림음은 새로 틀린 자리에서만)
 };
 
 async function openWork(id) {
@@ -59,21 +61,22 @@ function saveProgress() {
   progress.set(T.w.id, { idx: T.idx, total: T.paras.length, S: T.S, done: T.done });
 }
 function resetPara() {
-  inp.value = ''; T.errs = new Set(); T.paraMs = 0; T.live = 0;
+  inp.value = ''; T.errs = new Set(); T.wrongNow = new Set(); T.paraMs = 0; T.live = 0;
   render();
 }
 
 function render() {
   if (!T.w) return;
   const tgt = T.paras[T.idx] || '', v = inp.value;
-  let html = '', live = 0;
+  let html = '', live = 0, newWrong = false;
+  const wrong = new Set();
   for (let i = 0; i < tgt.length; i++) {
     const t = tgt[i];
     let cls = 'rest';
     if (i < v.length) {
       if (T.composing && i === v.length - 1) cls = 'comp';
       else if (v[i] === t) { cls = 'ok'; live += strokes(t); }
-      else { cls = 'err'; T.errs.add(i); }
+      else { cls = 'err'; T.errs.add(i); wrong.add(i); if (!T.wrongNow.has(i)) newWrong = true; }
     }
     if (i === v.length) cls += ' caret';
     const shown = cls === 'comp' ? v[i] : (t === ' ' && cls === 'err' ? '␣' : t);
@@ -81,6 +84,8 @@ function render() {
   }
   if (v.length >= tgt.length) html += '<span class="caret">&#8203;</span>';
   T.live = live;
+  if (newWrong) sound.error();
+  T.wrongNow = wrong;
   const ahead = +settings.get().ahead;
   const prev = T.idx > 0 ? `<p class="para done">${escHTML(T.paras[T.idx - 1])}</p>` : '';
   const next = T.paras.slice(T.idx + 1, T.idx + 1 + ahead).map(p => `<p class="para next">${escHTML(p)}</p>`).join('');
@@ -97,6 +102,7 @@ function finishPara() {
   for (const k in d) { T.S[k] += d[k]; T.sess[k] += d[k]; }
   records.add(T.w.id, T.w.title, { ...d, chars: countChars(tgt.slice(0, n)), paras: 1 });
   T.idx++;
+  sound.para();
   if (T.idx >= T.paras.length) return finishWork();
   saveProgress(); resetPara(); updateStats();
 }
@@ -143,6 +149,11 @@ inp.addEventListener('input', () => {
   if (!T.composing) maybeNext();
 });
 inp.addEventListener('keydown', e => {
+  // 타자 소리: 실제로 누른 키마다 (한글 조합 중 키는 'Process'로 들어옴)
+  if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey &&
+      (e.key.length === 1 || e.key === 'Process' || e.key === 'Enter' || e.key === 'Backspace')) {
+    sound.key(e.key === 'Process' ? 'a' : e.key);
+  }
   if (e.key === 'Enter' && !e.isComposing) {
     e.preventDefault();
     if (inp.value.length >= T.paras[T.idx].length - 1) finishPara();
@@ -337,10 +348,18 @@ $('saveAdd').addEventListener('click', async () => {
 });
 
 // ============ 설정 ============
+$('soundSeg').innerHTML = SOUND_KINDS.map(k => `<button data-v="${k.id}">${k.name}</button>`).join('');
 function applySettings() {
   const s = settings.get();
   document.body.dataset.theme = s.theme;
   document.body.dataset.font = s.font;
+  sound.setKind(s.sound); sound.setVolume(s.volume / 100); sound.setError(!!s.errSound);
+  $('volRange').value = s.volume;
+  $('volOut').textContent = s.volume + '%';
+  $('muteBtn').textContent = s.volume == 0 ? '🔇' : s.volume < 40 ? '🔈' : s.volume < 75 ? '🔉' : '🔊';
+  $('errSwitch').classList.toggle('on', !!s.errSound);
+  $('errSwitch').setAttribute('aria-checked', !!s.errSound);
+  for (const el of [$('volRange'), $('muteBtn'), $('errSwitch')]) el.closest('.setrow').style.opacity = s.sound === 'off' ? .4 : 1;
   for (const seg of document.querySelectorAll('[data-set]'))
     for (const b of seg.children) b.classList.toggle('on', b.dataset.v === String(s[seg.dataset.set]));
   render();
@@ -350,8 +369,25 @@ for (const seg of document.querySelectorAll('[data-set]')) {
   seg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     settings.set({ [seg.dataset.set]: b.dataset.v }); applySettings();
+    if (seg.dataset.set === 'sound') previewSound();
   });
 }
+// 소리를 고르면 짧게 들려주기
+function previewSound() {
+  ['a', 'a', 'a', ' ', 'a', 'a', 'Enter'].forEach((k, i) => setTimeout(() => sound.key(k), i * 110 + Math.random() * 25));
+}
+$('volRange').addEventListener('input', e => { settings.set({ volume: +e.target.value }); applySettings(); });
+$('volRange').addEventListener('change', () => sound.key('a'));
+let lastVolume = 50;
+$('muteBtn').addEventListener('click', () => {
+  const v = settings.get().volume;
+  if (v > 0) { lastVolume = v; settings.set({ volume: 0 }); } else settings.set({ volume: lastVolume || 50 });
+  applySettings(); sound.key('a');
+});
+$('errSwitch').addEventListener('click', () => {
+  settings.set({ errSound: !settings.get().errSound }); applySettings();
+  sound.error();
+});
 
 // ============ 모달 공통 ============
 function openModal(id) { $(id).classList.add('open'); }
