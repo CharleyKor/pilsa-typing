@@ -173,6 +173,25 @@ $('restart').addEventListener('click', () => {
   if (!confirm(`「${T.w.title}」을(를) 처음부터 다시 할까요? 이 작품의 진행 상황이 지워져요.`)) return;
   progress.del(T.w.id); openWork(T.w.id);
 });
+// ============ 첫 화면 표지 ============
+const cover = $('cover');
+const coverOpen = () => !cover.hidden && !cover.classList.contains('leave');
+function closeCover() {
+  if (!coverOpen()) return;
+  try { sessionStorage.setItem('pilsa:cover', '1'); } catch (e) {}
+  cover.classList.add('leave');
+  setTimeout(() => { cover.hidden = true; }, 500);
+  if (currentView() === 'type') inp.focus();
+}
+$('coverStart').addEventListener('click', closeCover);
+// 표지가 떠 있는 동안에는 키가 입력칸으로 가지 않게 막고, Enter로 시작
+document.addEventListener('keydown', e => {
+  if (!coverOpen()) return;
+  if (e.key === 'Tab') return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.key === 'Enter' || e.key === ' ') closeCover();
+}, true);
+if (coverOpen()) $('coverStart').focus();
 // 필사 화면에서는 아무 곳에서나 글자를 치면 입력칸으로
 document.addEventListener('keydown', e => {
   if (currentView() !== 'type' || document.querySelector('.modal.open')) return;
@@ -189,7 +208,7 @@ function route() {
   for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.view === v);
   if (v === 'library') renderLibrary();
   if (v === 'records') renderRecords();
-  if (v === 'type') { document.title = T.w ? `${T.w.title} — 필사` : '필사'; setTimeout(() => inp.focus(), 0); updateStats(); }
+  if (v === 'type') { document.title = T.w ? `${T.w.title} — 필사` : '필사'; if (!coverOpen()) setTimeout(() => inp.focus(), 0); updateStats(); }
   else document.title = (v === 'library' ? '서재' : '기록') + ' — 필사';
 }
 window.addEventListener('hashchange', route);

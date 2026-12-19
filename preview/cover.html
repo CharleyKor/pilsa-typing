@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charley's Typing Note — 표지 미리보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  html, body { height: 100%; margin: 0; }
+  .cover {
+    min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--bg); color: var(--ink); font-family: var(--font); text-align: center;
+    transition: opacity .5s ease;
+  }
+  .cover.leave { opacity: 0; }
+  .title { margin: 0; font-weight: 700; line-height: 1.08; letter-spacing: -.02em; font-size: clamp(48px, 9vw, 96px); }
+  .title span { display: block; opacity: 0; transform: translateY(10px); animation: up .7s ease forwards; }
+  .title span:nth-child(1) { animation-delay: .1s; }
+  .title span:nth-child(2) { animation-delay: .25s; }
+  .title span:nth-child(3) { animation-delay: .4s; color: var(--accent); }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  .start {
+    margin-top: clamp(48px, 10vh, 96px);
+    background: none; border: 0; padding: 4px 2px; cursor: pointer;
+    font: inherit; font-size: 18px; letter-spacing: .2em; text-indent: .2em; color: var(--ink);
+    text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 8px;
+    opacity: 0; animation: up .7s ease .65s forwards; transition: color .2s;
+  }
+  .start:hover { color: var(--accent); }
+  .start:focus-visible { outline: 1px solid var(--accent); outline-offset: 6px; }
+  .note { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; color: var(--mute); font-size: 12px; font-family: var(--font); }
+</style>
+</head>
+<body data-theme="night">
+  <div class="cover" id="cover">
+    <h1 class="title"><span>Charley's</span><span>Typing</span><span>Note</span></h1>
+    <button class="start" id="start">시작하기</button>
+  </div>
+  <div class="note">미리보기 · 사이트와 같은 색·글꼴 · Enter 또는 "시작하기"로 필사 화면으로 넘어가요</div>
+<script>
+  const cover = document.getElementById('cover');
+  function go() { cover.classList.add('leave'); setTimeout(() => location.href = '../', 500); }
+  document.getElementById('start').addEventListener('click', go);
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+</script>
+</body>
+</html>

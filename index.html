@@ -11,6 +11,11 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-theme="night" data-font="m">
+<div class="cover" id="cover" role="dialog" aria-label="Charley's Typing Note">
+  <h1 class="cover-title"><span>Charley's</span><span>Typing</span><span>Note</span></h1>
+  <button class="cover-start" id="coverStart">시작하기</button>
+</div>
+<script>try { if (sessionStorage.getItem('pilsa:cover')) document.getElementById('cover').hidden = true; } catch (e) {}</script>
 <header>
   <a class="logo" href="#/">필사<span>.</span><small>긴 글을 손끝으로 옮겨 쓰기</small></a>
   <nav>
