@@ -67,3 +67,26 @@ export const settings = {
 };
 
 export const lastWork = { get: () => get('last', null), set: id => set('last', id) };
+
+export const lastExport = { get: () => get('exported', null), set: d => set('exported', d) };
+
+// ---- 백업: 저장된 것 전부 꺼내기 / 통째로 갈아 끼우기 ----
+export async function snapshot() {
+  const prog = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith(P + 'p:')) { const v = get(k.slice(P.length), null); if (v) prog[k.slice(P.length + 2)] = v; }
+  }
+  return { records: get('records', {}), progress: prog, mine: await mine.all(), settings: get('settings', null), last: get('last', null) };
+}
+async function write(d) {
+  await tx('readwrite', s => { s.clear(); for (const m of d.mine) s.put(m); });
+  for (const k of Object.keys(localStorage)) if (k.startsWith(P + 'p:')) localStorage.removeItem(k);
+  for (const [id, v] of Object.entries(d.progress)) progress.set(id, v);
+  for (const k of ['records', 'settings', 'last']) d[k] == null ? del(k) : set(k, d[k]);
+}
+export async function restore(d) {
+  const before = await snapshot();
+  try { await write(d); }
+  catch (e) { await write(before); throw e; }   // 공간 부족 등으로 중간에 멈추면 원래대로
+}

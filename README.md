@@ -20,6 +20,7 @@ powershell -ExecutionPolicy Bypass -File tools/serve.ps1
 | `js/text.js` | 텍스트 정리, 문단 나누기, 한글 타수(자모 단위) 계산 |
 | `js/pdf.js` | PDF 글자 뽑기(pdf.js, CDN), 머리글·쪽번호 제거, 줄 → 문단 |
 | `js/store.js` | 저장: 내 글은 IndexedDB, 진행·기록·설정은 localStorage |
+| `js/backup.js` | 기록 내보내기·가져오기: 백업 파일 만들기, 검사, 합치기 규칙 |
 | `data/library.json`, `data/works/*.txt` | 서재 작품 (위키문헌) |
 | `tools/works.json` | 서재 작품 목록 |
 | `tools/fetch-library.ps1` | 위키문헌에서 작품을 받아 `data/`를 만드는 스크립트 |

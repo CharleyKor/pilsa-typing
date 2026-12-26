@@ -1,5 +1,6 @@
 import { toParas, toParaLines, strokes, countChars, escHTML } from './text.js';
-import { mine, progress, records, settings, lastWork, today } from './store.js';
+import { mine, progress, records, settings, lastWork, lastExport, snapshot, restore, today } from './store.js';
+import { makeBackup, readBackup, combine, summary } from './backup.js';
 import { extract, joinLines } from './pdf.js';
 import { sound, SOUND_KINDS } from './sound.js';
 
@@ -269,6 +270,7 @@ function renderRecords() {
   const sum = f => rs.reduce((n, r) => n + (r[f] || 0), 0);
   const tot = { ms: sum('ms'), strokes: sum('strokes'), typed: sum('typed'), errors: sum('errors'), chars: sum('chars') };
   const days = new Set(rs.map(r => r.date)).size;
+  $('lastExport').textContent = lastExport.get() ? `마지막으로 내보낸 날: ${lastExport.get()}` : '아직 내보낸 적이 없어요.';
   $('tiles').innerHTML = tiles([
     [tot.chars.toLocaleString() + '자', '지금까지 옮겨 쓴 글자'],
     [fmtDur(tot.ms), `필사한 시간 · ${days}일`],
@@ -290,11 +292,110 @@ function renderRecords() {
   const recent = rs.sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 30);
   $('recent').innerHTML = recent.length ? `<table><thead><tr><th>날짜</th><th>작품</th><th class="num">글자</th><th class="num">타/분</th><th class="num">정확도</th><th class="num">시간</th></tr></thead><tbody>${
     recent.map(r => `<tr><td>${r.date.slice(5).replace('-', '/')}</td><td>${escHTML(r.title)}</td><td class="num">${r.chars.toLocaleString()}</td><td class="num">${r.ms > 3000 ? cpm(r.strokes, r.ms) : '-'}</td><td class="num">${r.typed ? acc(r) : '-'}</td><td class="num">${fmtDur(r.ms)}</td></tr>`).join('')
-  }</tbody></table>` : '<div class="empty">아직 기록이 없어요. 한 문단만 옮겨 써도 여기에 쌓여요.</div>';
+  }</tbody></table>` : '<div class="empty">아직 기록이 없어요. 한 문단만 옮겨 써도 여기에 쌓여요. 다른 기기에서 쓰던 기록은 위의 "가져오기"로 불러올 수 있어요.</div>';
 }
 $('clearRecords').addEventListener('click', () => {
   if (confirm('지금까지의 기록(그래프·최근 필사)을 모두 지울까요? 작품별 진행 상황은 그대로 남아요.')) { records.clear(); renderRecords(); }
 });
+
+// ============ 기록 내보내기 · 가져오기 ============
+let expData = null, expMine = true;
+const expName = () => `필사-기록-${today()}.json`;
+function renderExport() {
+  const s = summary(makeBackup(expData, expMine)), n = expData.mine.length;
+  const none = !s.days && !s.works && !n;
+  $('expRecords').textContent = `${s.days}일 · ${s.chars.toLocaleString()}자`;
+  $('expWorks').textContent = `${s.works}편`;
+  $('expMine').textContent = `내 글 ${n}편`;
+  $('expMineSwitch').classList.toggle('on', expMine);
+  $('expMineSwitch').setAttribute('aria-checked', expMine);
+  $('expMineNote').hidden = !n;
+  $('expName').textContent = '파일 이름: ' + expName();
+  $('doExport').disabled = none;
+  $('expStatus').textContent = none ? '아직 내보낼 기록이 없어요.' : '';
+}
+$('openExport').addEventListener('click', async () => {
+  try { expData = await snapshot(); } catch (e) { return toast('저장된 기록을 읽지 못했어요. 페이지를 새로 고친 뒤 다시 해 주세요.'); }
+  expMine = true; renderExport(); openModal('expModal');
+});
+$('expMineSwitch').addEventListener('click', () => { expMine = !expMine; renderExport(); });
+$('doExport').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(makeBackup(expData, expMine))], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = expName(); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  lastExport.set(today());
+  closeModal('expModal'); renderRecords();
+  toast('파일로 내보냈어요. 다운로드 폴더를 확인해 주세요.');
+});
+
+let impData = null, impCur = null, impMode = 'merge', undoData = null;
+const impStatus = msg => { $('impStatus').textContent = msg; };
+function impStep(review) { $('impPick').hidden = review; $('impReview').hidden = !review; impStatus(''); }
+$('openImport').addEventListener('click', () => { impStep(false); openModal('impModal'); });
+$('impBack').addEventListener('click', () => impStep(false));
+async function takeBackup(f) {
+  if (!f) return;
+  if (f.size > 200 * 1024 * 1024) return impStatus('파일이 너무 커요. 필사에서 내보낸 파일이 맞는지 확인해 주세요.');
+  try { impData = readBackup(await f.text()); impCur = await snapshot(); }
+  catch (e) { return impStatus(e.message || '파일을 읽지 못했어요.'); }
+  impMode = 'merge';
+  $('impName').textContent = f.name + (isNaN(impData.at) ? '' : ` · ${impData.at.toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}에 내보냄`);
+  impStep(true); renderImport();
+}
+function renderImport() {
+  const merge = impMode === 'merge';
+  for (const b of $('impMode').children) b.classList.toggle('on', b.dataset.v === impMode);
+  $('impNote').classList.toggle('warn', !merge);
+  $('impNote').textContent = merge
+    ? '지금 기록은 그대로 두고 파일 내용을 더해요. 같은 작품은 더 많이 나간 쪽으로 이어지고, 같은 날 같은 작품은 많이 쓴 쪽만 남겨요.'
+    : '지금 이 브라우저의 기록과 내 글을 지우고, 파일 내용으로 바꿔요.';
+  $('doImport').textContent = merge ? '합치기' : '바꾸기';
+  const cols = [impCur, impData, combine(impCur, impData, impMode)].map(summary);
+  $('impCmp').innerHTML = [['필사한 날', 'days', '일'], ['글자', 'chars', '자'], ['진행 중·완독', 'works', '편'], ['내 글', 'mine', '편']]
+    .map(([l, k, u]) => `<tr><td>${l}</td>${cols.map(c => `<td class="num">${c[k].toLocaleString()}${u}</td>`).join('')}</tr>`).join('');
+}
+$('impMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { impMode = b.dataset.v; renderImport(); } });
+$('impFile').addEventListener('change', e => { takeBackup(e.target.files[0]); e.target.value = ''; });
+const impDrop = $('impDrop');
+['dragenter', 'dragover'].forEach(ev => impDrop.addEventListener(ev, e => { e.preventDefault(); impDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => impDrop.addEventListener(ev, e => { e.preventDefault(); impDrop.classList.remove('over'); }));
+impDrop.addEventListener('drop', e => takeBackup(e.dataTransfer.files[0]));
+
+// 저장소를 바꾼 뒤에는 화면이 들고 있던 값(열린 작품·위치)도 다시 읽는다
+async function applyData(d) {
+  await restore(d);
+  textCache.clear();
+  await loadMine();
+  applySettings();
+  await openWork(lastWork.get());
+  renderRecords();
+}
+$('doImport').addEventListener('click', async () => {
+  $('doImport').disabled = true;
+  try {
+    await applyData(combine(impCur, impData, impMode));
+    undoData = impCur;
+    closeModal('impModal');
+    toast(impMode === 'merge' ? '파일의 기록을 합쳤어요.' : '파일의 기록으로 바꿨어요.', true);
+  } catch (e) {
+    console.error(e);
+    impStatus('가져오지 못했어요. 브라우저 저장 공간이 부족할 수 있어요. 지금 기록은 그대로예요.');
+  }
+  $('doImport').disabled = false;
+});
+$('undoImport').addEventListener('click', async () => {
+  const d = undoData; if (!d) return;
+  hideToast();
+  try { await applyData(d); toast('가져오기 전으로 되돌렸어요.'); }
+  catch (e) { console.error(e); toast('되돌리지 못했어요.'); }
+});
+function toast(msg, undo) {
+  $('toastMsg').textContent = msg; $('undoImport').hidden = !undo; $('toast').hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(hideToast, undo ? 15000 : 4000);
+}
+function hideToast() { $('toast').hidden = true; undoData = null; clearTimeout(toast.t); }
+window.addEventListener('hashchange', hideToast);   // 다른 화면에서 새로 친 기록을 되돌리기가 지우지 않도록
 
 // ============ 내 글 넣기 ============
 let pdfResult = null, edited = false;

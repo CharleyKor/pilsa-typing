@@ -156,6 +156,26 @@ td.num, th.num { text-align: right; }
 .small-tiles { grid-template-columns: repeat(3, 1fr); width: 100%; }
 .small-tiles .tile b { font-size: 20px; }
 
+/* 내보내기·가져오기 */
+.keep { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--mute); margin: -6px 0 20px; }
+.tablewrap { overflow-x: auto; }
+.tablewrap th, .tablewrap td { white-space: nowrap; }
+.backup { word-break: keep-all; }
+.backup p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--mute); }
+.backup p.warn { color: var(--err); }
+.list { font-size: 14px; }
+.list > div { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.list small { display: block; color: var(--mute); font-size: 12px; margin-top: 2px; }
+.list b { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.fname { font-size: 13px; color: var(--mute); overflow-wrap: anywhere; }
+.review { display: grid; gap: 14px; }
+.review .seg { justify-self: start; }
+.cmp td, .cmp th { padding: 9px 4px; white-space: nowrap; }
+.cmp td:last-child { color: var(--accent); font-weight: 600; }
+.mfoot.end { justify-content: flex-end; }
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 16px; background: var(--ink); color: var(--bg); font-size: 14px; padding: 12px 18px; border-radius: 10px; width: max-content; max-width: calc(100vw - 32px); }
+.toast button { background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; padding: 4px; }
+
 /* 좁은 화면 */
 @media (max-width: 760px) {
   header { padding: 0 16px; }
@@ -167,6 +187,7 @@ td.num, th.num { text-align: right; }
   .pagehead { flex-direction: column; align-items: stretch; }
   #q { width: 100%; flex: 1; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
+  #view-records .tools > * { flex: 1; }
   .mfoot .privacy { display: none; }
 }
 

@@ -67,12 +67,13 @@
 <!-- 기록 -->
 <section class="view" id="view-records" hidden>
   <div class="page">
-    <div class="pagehead"><h2>기록</h2><div class="tools"><button class="ghost" id="clearRecords">기록 지우기</button></div></div>
+    <div class="pagehead"><h2>기록</h2><div class="tools"><button class="ghost" id="openExport">내보내기</button><button class="ghost" id="openImport">가져오기</button><button class="ghost" id="clearRecords">기록 지우기</button></div></div>
+    <div class="keep"><span>기록은 이 브라우저에만 저장돼요.</span><span id="lastExport"></span></div>
     <div class="tiles" id="tiles"></div>
     <h3>최근 14일</h3>
     <div class="chart" id="chart"></div>
     <h3>최근 필사</h3>
-    <div id="recent"></div>
+    <div id="recent" class="tablewrap"></div>
   </div>
 </section>
 
@@ -118,6 +119,47 @@
     <div class="setrow"><span>틀린 글자 알림음</span><button class="switch" id="errSwitch" role="switch" aria-label="틀린 글자 알림음"></button></div>
   </div>
 </div>
+
+<!-- 내보내기 -->
+<div class="modal" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+  <div class="box backup">
+    <div class="mhead"><b id="expTitle">내보내기</b><button class="x" data-close aria-label="닫기">✕</button></div>
+    <p>아래 내용을 파일 하나로 저장해요. 다른 기기나 새 주소에서 이 파일을 가져오면 이어서 쓸 수 있어요.</p>
+    <div class="list">
+      <div><span>필사 기록</span><b id="expRecords"></b></div>
+      <div><span>작품 진행 상황</span><b id="expWorks"></b></div>
+      <div><span><span id="expMine"></span><small>직접 넣은 PDF·텍스트</small></span><button class="switch" id="expMineSwitch" role="switch" aria-label="내 글 넣기"></button></div>
+      <div><span>설정</span><b>화면 · 글자 · 소리</b></div>
+    </div>
+    <span class="fname" id="expName"></span>
+    <p id="expMineNote">내 글은 본문 전체가 파일에 들어가요. 다른 사람에게 보낼 때는 꺼 주세요.</p>
+    <div class="status" id="expStatus" role="status"></div>
+    <div class="mfoot end"><button class="primary" id="doExport">파일로 저장</button></div>
+  </div>
+</div>
+
+<!-- 가져오기 -->
+<div class="modal" id="impModal" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+  <div class="box backup">
+    <div class="mhead"><b id="impTitle">가져오기</b><button class="x" data-close aria-label="닫기">✕</button></div>
+    <div id="impPick">
+      <label class="drop" id="impDrop">
+        <input type="file" id="impFile" accept=".json,application/json" hidden>
+        <div class="big">내보낸 파일을 여기에 끌어다 놓으세요</div>
+        <div class="small">또는 클릭해서 파일 선택</div>
+      </label>
+    </div>
+    <div id="impReview" class="review" hidden>
+      <span class="fname" id="impName"></span>
+      <div class="seg" id="impMode"><button data-v="merge">합치기</button><button data-v="replace">바꾸기</button></div>
+      <p id="impNote"></p>
+      <table class="cmp"><thead><tr><th></th><th class="num">지금</th><th class="num">파일</th><th class="num">결과</th></tr></thead><tbody id="impCmp"></tbody></table>
+      <div class="mfoot end"><button class="ghost" id="impBack">다른 파일</button><button class="primary" id="doImport">합치기</button></div>
+    </div>
+    <div class="status bad" id="impStatus" role="alert"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="undoImport">되돌리기</button></div>
 
 <!-- 완료 -->
 <div class="modal" id="doneModal" role="dialog" aria-modal="true">
